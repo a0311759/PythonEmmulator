@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python Online Compiler Documentation</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head><body class="doc">
+<header class="top">
+  <h1>Python Online Compiler</h1>
+  <nav><a href="index.html">Compiler</a><a href="documentation.html" aria-current="page">Documentation</a></nav>
+  <a class="btn" href="index.html">Open the compiler</a>
+</header>
+<main>
+<h2 id="overview">How this works</h2>
+<p>This site translates Python 3 to JavaScript inside your browser, runs it in a background worker and prints the result in a console. Nothing is uploaded. It is a re-implementation of a <b>subset</b> of Python, not CPython: classes, inheritance, generators, closures, decorators, comprehensions, exceptions, f-strings, big integers and the common built-in types and methods work, but some language features and most of the standard library are missing. They are listed under <a href="#unsupported">Differences and unsupported features</a>, so read that section before you write something large.</p>
+<p>The page has a <a href="#tutorial">Python tutorial</a> whose examples you can paste into the compiler (the output below each example was produced by this compiler), a <a href="#library">library reference</a>, then <a href="#unsupported">differences</a>, <a href="#limits">limits</a>, <a href="#errors">errors</a> and <a href="#files">files</a>.</p>
+<ul class="toc">
+  <li><a href="#using">Using the page</a></li><li><a href="#tutorial">Tutorial</a></li><li><a href="#library">Library reference</a></li>
+  <li><a href="#unsupported">Differences</a></li><li><a href="#limits">Limits</a></li><li><a href="#errors">Errors</a></li><li><a href="#files">Files</a></li>
+</ul>
+
+<h2 id="using">Using the page</h2>
+<ul>
+<li>Choose an example or write code, then press <b>Run</b> or <kbd>Ctrl</kbd>+<kbd>Enter</kbd>. <b>Stop</b> cancels a program that never ends.</li>
+<li>When the program calls <code>input()</code> (or reads <code>sys.stdin</code>), an input line appears in the console. Type and press <kbd>Enter</kbd> or <b>Send</b>. <b>End input</b> (<kbd>Ctrl</kbd>+<kbd>D</kbd>) ends the input, after which <code>input()</code> raises <code>EOFError</code>.</li>
+<li><b>Open .py</b>, <b>Download main.py</b> and <b>Download output</b> move code and results in and out. Your code is kept in the browser tab (session storage) and comes back if the tab reloads; it is cleared when the tab is closed.</li>
+<li>Editor helpers: line numbers, a <b>Wrap</b> button (or <kbd>Alt</kbd>+<kbd>Z</kbd>), automatic closing of brackets and quotes, automatic indent after a line that ends in <code>:</code>, and a suggestion list while you type (<kbd>Enter</kbd> or <kbd>Tab</kbd> accepts, <kbd>Esc</kbd> closes, <kbd>Ctrl</kbd>+<kbd>Space</kbd> opens it). The moon/sun button switches between dark and light themes.</li>
+<li>Write <b>one file</b>. Statements run from the top; <code>if __name__ == "__main__":</code> works. Indent with spaces (the Tab key inserts four spaces).</li>
+</ul>
+<p class="note">A browser cannot pause a running program. After each line you send, the program restarts from the top and your earlier answers are replayed. Output is limited to 400 KB per run. A program that prints the time or random numbers may print something different on each replay, so avoid mixing <code>random</code> or <code>time</code> output with <code>input()</code>.</p>
+
+<h2 id="tutorial">Python tutorial</h2>
+<p>Each example is a complete program. Copy it into the editor and press Run.</p>
+<h3 id="t-1">1. Hello, World</h3>
+<p>A Python program is just the statements in the file, run from the top. <code>print</code> writes its arguments separated by spaces; <code>sep=</code> and <code>end=</code> change the separator and the line ending. Comments start with <code>#</code>.</p>
+<pre class="ex"><code>print(&quot;Hello, World!&quot;)
+print(&quot;a&quot;, 1, 2.5, True, None)
+print(&quot;x&quot;, &quot;y&quot;, &quot;z&quot;, sep=&quot;-&quot;)
+print(&quot;no newline, &quot;, end=&quot;&quot;)
+print(&quot;then newline&quot;)
+</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>Hello, World!
+a 1 2.5 True None
+x-y-z
+no newline, then newline
+</code></pre>
+<h3 id="t-2">2. Variables and types</h3>
+<p>Variables are created by assigning to them and have no declared type. Integers have unlimited size, <code>/</code> always gives a float, <code>//</code> divides and rounds down, <code>**</code> is the power. f-strings put values inside text.</p>
+<pre class="ex"><code>n = 7
+x = 2.5
+name = &quot;Ann&quot;
+ok = n &gt; 3
+nothing = None
+print(n, x, name, ok, nothing)
+print(n / 2, n // 2, n % 3, 2 ** 100)
+print(type(n), type(x), type(name), type(ok))
+print(int(&quot;42&quot;) + 1, float(&quot;1.5&quot;), str(10) + &quot;!&quot;, bool(0), bool(&quot;a&quot;))
+print(f&quot;{name} has {n} items, avg {x:.2f}&quot;)
+a, b = 1, 2
+a, b = b, a
+print(a, b)
+</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>7 2.5 Ann True None
+3.5 3 1 1267650600228229401496703205376
+&lt;class &#x27;int&#x27;&gt; &lt;class &#x27;float&#x27;&gt; &lt;class &#x27;str&#x27;&gt; &lt;class &#x27;bool&#x27;&gt;
+43 1.5 10! False True
+Ann has 7 items, avg 2.50
+2 1
+</code></pre>
+<h3 id="t-3">3. Control flow</h3>
+<p>Blocks are made with indentation (use 4 spaces). <code>if</code>/<code>elif</code>/<code>else</code>, <code>while</code> and <code>for ... in</code> work as usual, loops accept an <code>else</code> part that runs when no <code>break</code> happened, and comparisons can be chained (<code>1 &lt; x &lt; 10</code>).</p>
+<pre class="ex"><code>for i in range(3):
+    print(i, end=&quot; &quot;)
+print()
+n = 1
+while n &lt; 100:
+    n *= 3
+print(n)
+for x in range(2, 20):
+    for d in range(2, x):
+        if x % d == 0:
+            break
+    else:
+        print(x, end=&quot; &quot;)
+print()
+score = 85
+if score &gt;= 90:
+    grade = &quot;A&quot;
+elif score &gt;= 80:
+    grade = &quot;B&quot;
+else:
+    grade = &quot;C&quot;
+print(grade, 1 &lt; score &lt; 100, &quot;big&quot; if score &gt; 50 else &quot;small&quot;)
+</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>0 1 2 
+243
+2 3 5 7 11 13 17 19 
+B True big
+</code></pre>
+<h3 id="t-4">4. Functions</h3>
+<p>Define with <code>def</code>. Parameters can have defaults, be passed by keyword, and collect extras with <code>*args</code> and <code>**kwargs</code>. Functions are values, <code>lambda</code> makes small ones, and closures may change an outer variable with <code>nonlocal</code> (or a global one with <code>global</code>).</p>
+<pre class="ex"><code>def greet(name, greeting=&quot;Hello&quot;, *, punct=&quot;!&quot;):
+    return f&quot;{greeting}, {name}{punct}&quot;
+
+def total(*args, **kw):
+    return sum(args) + sum(kw.values())
+
+def make_counter():
+    n = 0
+    def inc():
+        nonlocal n
+        n += 1
+        return n
+    return inc
+
+print(greet(&quot;Ann&quot;), greet(&quot;Bo&quot;, &quot;Hi&quot;, punct=&quot;?&quot;))
+print(total(1, 2, 3, x=10, y=20))
+c = make_counter()
+c()
+print(c(), c())
+square = lambda v: v * v
+print(list(map(square, [1, 2, 3])), sorted([&quot;bb&quot;, &quot;a&quot;, &quot;ccc&quot;], key=len))
+
+def fact(n):
+    return 1 if n &lt;= 1 else n * fact(n - 1)
+print(fact(25))
+</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>Hello, Ann! Hi, Bo?
+36
+2 3
+[1, 4, 9] [&#x27;a&#x27;, &#x27;bb&#x27;, &#x27;ccc&#x27;]
+15511210043330985984000000
+</code></pre>
+<h3 id="t-5">5. Lists and tuples</h3>
+<p>Lists are growable and can be sliced (<code>a[1:3]</code>, <code>a[::-1]</code>, negative indexes). Tuples are fixed. List comprehensions build lists from loops. Unpacking assigns several names at once, and <code>*rest</code> collects the remainder.</p>
+<pre class="ex"><code>nums = [5, 3, 8, 1, 9, 2]
+print(nums[1:4], nums[::-1], nums[-2:], len(nums))
+nums.append(7)
+nums.sort()
+print(nums, sum(nums), max(nums), min(nums))
+print([n * n for n in nums if n % 2 == 1])
+first, *rest = nums
+print(first, rest)
+point = (3, 4)
+x, y = point
+print(x, y, point + (5,))
+for i, (a, b) in enumerate(zip(&quot;abc&quot;, [1, 2, 3])):
+    print(i, a, b)
+grid = [[0] * 3 for _ in range(2)]
+grid[1][2] = 7
+print(grid)
+</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>[3, 8, 1] [2, 9, 1, 8, 3, 5] [9, 2] 6
+[1, 2, 3, 5, 7, 8, 9] 35 9 1
+[1, 9, 25, 49, 81]
+1 [2, 3, 5, 7, 8, 9]
+3 4 (3, 4, 5)
+0 a 1
+1 b 2
+2 c 3
+[[0, 0, 0], [0, 0, 7]]
+</code></pre>
+<h3 id="t-6">6. Dictionaries and sets</h3>
+<p>A dict maps keys to values and keeps insertion order. A set holds unique values. Comprehensions work for both, and sets support <code>|</code>, <code>&amp;</code> and <code>-</code>. To add several keys at once use <code>d.update({...})</code> (the keyword form <code>d.update(a=1)</code> is not supported).</p>
+<pre class="ex"><code>words = &quot;the cat and the hat and the bat&quot;.split()
+counts = {}
+for w in words:
+    counts[w] = counts.get(w, 0) + 1
+for w, n in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])):
+    print(f&quot;{w:&lt;4} {n}&quot;)
+print(len(counts), &quot;cat&quot; in counts, list(counts.keys())[:2])
+counts.update({&quot;dog&quot;: 1})
+del counts[&quot;the&quot;]
+print(counts)
+squares = {n: n * n for n in range(4)}
+print(squares)
+a, b = {1, 2, 3}, {3, 4}
+print(a | b, a &amp; b, a - b, 2 in a)
+print(set(&quot;hello&quot;))
+</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>the  3
+and  2
+bat  1
+cat  1
+hat  1
+5 True [&#x27;the&#x27;, &#x27;cat&#x27;]
+{&#x27;cat&#x27;: 1, &#x27;and&#x27;: 2, &#x27;hat&#x27;: 1, &#x27;bat&#x27;: 1, &#x27;dog&#x27;: 1}
+{0: 0, 1: 1, 2: 4, 3: 9}
+{1, 2, 3, 4} {3} {1, 2} True
+{&#x27;h&#x27;, &#x27;e&#x27;, &#x27;l&#x27;, &#x27;o&#x27;}
+</code></pre>
+<h3 id="t-7">7. Strings</h3>
+<p>Strings are text you can slice and search. Common methods: <code>upper lower strip split join replace find startswith endswith count title zfill center</code>. Format with f-strings: <code>{x:.2f}</code>, <code>{n:05d}</code>, <code>{n:,}</code>, <code>{s:&gt;8}</code>, <code>{n:x}</code>, <code>{r:.0%}</code>. The older <code>%</code> operator and <code>str.format</code> work too.</p>
+<pre class="ex"><code>s = &quot;  Hello, Python  &quot;
+print(s.strip(), s.upper(), len(s))
+t = s.strip()
+print(t[0], t[-6:], t[::-1], t.find(&quot;Py&quot;), t.replace(&quot;l&quot;, &quot;L&quot;))
+print(t.split(&quot;, &quot;), &quot;-&quot;.join([&quot;a&quot;, &quot;b&quot;, &quot;c&quot;]), &quot;abc&quot;.startswith(&quot;ab&quot;))
+print(f&quot;{3.14159:.2f} {42:05d} {1234567:,} {255:x} {0.25:.0%} [{&#x27;hi&#x27;:&gt;6}] [{&#x27;hi&#x27;:&lt;6}] [{&#x27;hi&#x27;:^6}]&quot;)
+print(&quot;%d items, %.1f avg, %s&quot; % (3, 2.5, &quot;ok&quot;), &quot;{} {}&quot;.format(1, 2))
+print(ord(&quot;a&quot;), chr(100), &quot;abc&quot; * 2, &quot;b&quot; in &quot;abc&quot;, &quot;a,b,,c&quot;.split(&quot;,&quot;))
+</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>Hello, Python   HELLO, PYTHON   17
+H Python nohtyP ,olleH 7 HeLLo, Python
+[&#x27;Hello&#x27;, &#x27;Python&#x27;] a-b-c True
+3.14 00042 1,234,567 ff 25% [    hi] [hi    ] [  hi  ]
+3 items, 2.5 avg, ok 1 2
+97 d abcabc True [&#x27;a&#x27;, &#x27;b&#x27;, &#x27;&#x27;, &#x27;c&#x27;]
+</code></pre>
+<h3 id="t-8">8. Classes and inheritance</h3>
+<p>Classes have <code>__init__</code>, methods, class variables, <code>@property</code>, <code>@staticmethod</code> and <code>@classmethod</code>. Special methods such as <code>__str__</code>, <code>__repr__</code>, <code>__eq__</code>, <code>__add__</code>, <code>__lt__</code>, <code>__len__</code>, <code>__iter__</code> and <code>__getitem__</code> customise behaviour. Use <code>super()</code> to call the parent. Only single inheritance is supported.</p>
+<pre class="ex"><code>class Animal:
+    count = 0
+
+    def __init__(self, name, sound):
+        self.name = name
+        self.sound = sound
+        Animal.count += 1
+
+    def speak(self):
+        return f&quot;{self.name} says {self.sound}&quot;
+
+    def __str__(self):
+        return f&quot;Animal({self.name})&quot;
+
+
+class Dog(Animal):
+    def __init__(self, name):
+        super().__init__(name, &quot;woof&quot;)
+        self.tricks = []
+
+    def learn(self, trick):
+        self.tricks.append(trick)
+        return self
+
+    @property
+    def n_tricks(self):
+        return len(self.tricks)
+
+
+class Vec:
+    def __init__(self, x, y):
+        self.x, self.y = x, y
+
+    def __add__(self, o):
+        return Vec(self.x + o.x, self.y + o.y)
+
+    def __eq__(self, o):
+        return self.x == o.x and self.y == o.y
+
+    def __repr__(self):
+        return f&quot;Vec({self.x}, {self.y})&quot;
+
+
+d = Dog(&quot;Rex&quot;).learn(&quot;sit&quot;).learn(&quot;roll&quot;)
+print(d.speak(), d.tricks, d.n_tricks, d, Animal.count)
+print(Vec(1, 2) + Vec(3, 4), Vec(1, 1) == Vec(1, 1))
+</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>Rex says woof [&#x27;sit&#x27;, &#x27;roll&#x27;] 2 Animal(Rex) 1
+Vec(4, 6) True
+</code></pre>
+<h3 id="t-9">9. Exceptions</h3>
+<p><code>try</code>/<code>except</code>/<code>else</code>/<code>finally</code>, <code>raise</code>, custom exception classes and the usual built-in exception names work. An uncaught exception ends the program with a <code>Traceback</code> message and exit code 1. (<code>with</code> statements are not supported.)</p>
+<pre class="ex"><code>class InsufficientFunds(Exception):
+    pass
+
+def withdraw(balance, amount):
+    if amount &gt; balance:
+        raise InsufficientFunds(f&quot;need {amount - balance} more&quot;)
+    return balance - amount
+
+def safe_div(a, b):
+    try:
+        return a / b
+    except ZeroDivisionError as e:
+        print(&quot;error:&quot;, e)
+    finally:
+        print(&quot;done&quot;)
+
+print(safe_div(6, 3), safe_div(1, 0))
+try:
+    withdraw(10, 25)
+except InsufficientFunds as e:
+    print(&quot;caught:&quot;, e)
+try:
+    int(&quot;abc&quot;)
+except ValueError as e:
+    print(&quot;ValueError:&quot;, e)
+try:
+    [1, 2][5]
+except (KeyError, IndexError) as e:
+    print(type(e).__name__, e)
+</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>done
+error: division by zero
+done
+2.0 None
+caught: need 15 more
+ValueError: invalid literal for int() with base 10: &#x27;abc&#x27;
+IndexError list index out of range
+</code></pre>
+<h3 id="t-10">10. Generators and decorators</h3>
+<p>A function with <code>yield</code> produces values lazily. Generators work with <code>for</code>, <code>list()</code>, <code>next()</code> and <code>sum()</code>. Decorators wrap a function; a generator expression such as <code>sum(x * x for x in ...)</code> is accepted but is built as a full list first, so it cannot be infinite and <code>next()</code> does not work on it (use a <code>def</code> with <code>yield</code> instead).</p>
+<pre class="ex"><code>def fib():
+    a, b = 0, 1
+    while True:
+        yield a
+        a, b = b, a + b
+
+def first(n, it):
+    out = []
+    for x in it:
+        if len(out) == n:
+            break
+        out.append(x)
+    return out
+
+def shout(f):
+    def wrapper(*a, **k):
+        print(&quot;calling&quot;, f.__name__)
+        return f(*a, **k).upper()
+    return wrapper
+
+@shout
+def hello(name):
+    return &quot;hello &quot; + name
+
+print(first(10, fib()))
+print(hello(&quot;ann&quot;))
+print(sum(x * x for x in range(5)), max(len(w) for w in [&quot;a&quot;, &quot;abc&quot;]))
+it = iter([10, 20])
+print(next(it), next(it), next(it, &quot;end&quot;))
+</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>[0, 1, 1, 2, 3, 5, 8, 13, 21, 34]
+calling hello
+HELLO ANN
+30 3
+10 20 end
+</code></pre>
+<h3 id="t-11">11. Standard library</h3>
+<p>Available modules: <code>math</code>, <code>random</code>, <code>time</code>, <code>string</code>, <code>sys</code>, <code>collections</code> (<code>Counter</code>, <code>defaultdict</code>, <code>deque</code>), <code>itertools</code>, <code>functools</code>, <code>heapq</code>, <code>bisect</code>, <code>copy</code> and <code>typing</code> (names are accepted and ignored). Other modules (<code>re</code>, <code>json</code>, <code>os</code>, <code>dataclasses</code>, <code>enum</code>, <code>decimal</code>, <code>datetime</code>, ...) raise <code>ModuleNotFoundError</code>.</p>
+<pre class="ex"><code>import math, heapq, itertools
+from collections import Counter, defaultdict, deque
+print(math.sqrt(16), math.pi, math.floor(2.7), math.gcd(12, 18), math.factorial(10))
+print(Counter(&quot;mississippi&quot;).most_common(2))
+groups = defaultdict(list)
+for w in [&quot;apple&quot;, &quot;bob&quot;, &quot;cat&quot;, &quot;dodo&quot;]:
+    groups[len(w)].append(w)
+print(dict(groups))
+q = deque([1, 2, 3])
+q.appendleft(0)
+print(q.pop(), q)
+h = []
+for v in [5, 1, 4]:
+    heapq.heappush(h, v)
+print(heapq.heappop(h), list(itertools.permutations([1, 2, 3], 2))[:3])
+</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>4.0 3.141592653589793 2 6 3628800
+[(&#x27;i&#x27;, 4), (&#x27;s&#x27;, 4)]
+{5: [&#x27;apple&#x27;], 3: [&#x27;bob&#x27;, &#x27;cat&#x27;], 4: [&#x27;dodo&#x27;]}
+3 deque([0, 1, 2])
+1 [(1, 2), (1, 3), (2, 1)]
+</code></pre>
+<h3 id="t-12">12. Reading input</h3>
+<p><code>input()</code> reads one line (without the newline). When the program needs input, the console shows an input line: type and press Enter. Use <code>int()</code> or <code>float()</code> to convert. <code>sys.stdin.read()</code> and <code>for line in sys.stdin</code> read everything that was typed; use <b>End input</b> (Ctrl+D) to finish.</p>
+<pre class="ex"><code>name = input(&quot;Your name: &quot;)
+a, b = map(int, input(&quot;Two numbers: &quot;).split())
+print(f&quot;Hello, {name}! {a} + {b} = {a + b}&quot;)
+</code></pre>
+<p class="lbl">Input typed into the console:</p>
+<pre class="out"><code>Ann
+3 4
+</code></pre>
+<p class="lbl">Output:</p>
+<pre class="out"><code>Your name: Two numbers: Hello, Ann! 3 + 4 = 7
+</code></pre>
+<h2 id="library">Library reference</h2>
+<p>Only the items below exist. Anything else gives a <code>NameError</code>, an <code>AttributeError</code>-style failure, or <code>ModuleNotFoundError</code>.</p>
+<table>
+<tr><th>Area</th><th>Available</th></tr>
+<tr><td>Types</td><td><code>int</code> (unlimited size), <code>float</code>, <code>str</code>, <code>bool</code>, <code>None</code>, <code>list</code>, <code>tuple</code>, <code>dict</code>, <code>set</code> (also <code>frozenset</code>, which behaves like <code>set</code>), <code>range</code>, <code>slice</code>. Not available: <code>complex</code>, <code>bytes</code>, <code>bytearray</code>.</td></tr>
+<tr><td>Built-in functions</td><td><code>print input len range enumerate zip map filter sorted reversed sum min max abs round divmod pow isinstance issubclass type id hash callable iter next any all chr ord hex bin oct repr str int float bool list tuple dict set format getattr setattr hasattr delattr slice exit quit</code></td></tr>
+<tr><td>str methods</td><td><code>upper lower casefold strip lstrip rstrip split rsplit splitlines join replace find rfind index rindex startswith endswith count isdigit isnumeric isdecimal isalpha isalnum isspace isupper islower istitle title capitalize swapcase center ljust rjust zfill format partition rpartition removeprefix removesuffix</code></td></tr>
+<tr><td>list methods</td><td><code>append extend insert pop remove index count reverse copy clear sort</code> (with <code>key=</code> and <code>reverse=</code>)</td></tr>
+<tr><td>dict methods</td><td><code>get keys values items pop setdefault update clear copy popitem</code>; also <code>Counter.most_common</code>, <code>defaultdict</code></td></tr>
+<tr><td>set methods</td><td><code>add remove discard pop clear copy union intersection difference symmetric_difference update issubset issuperset isdisjoint</code> and the operators <code>| &amp; - ^</code></td></tr>
+<tr><td>Language</td><td><code>def</code> (defaults, keyword-only, <code>*args</code>, <code>**kwargs</code>), <code>lambda</code>, <code>class</code> (single inheritance, <code>super()</code>, <code>@property</code>, <code>@staticmethod</code>, <code>@classmethod</code>, special methods), decorators, generators (<code>yield</code>, <code>yield from</code>), comprehensions (list, set, dict), <code>try/except/else/finally</code>, <code>raise</code>, <code>assert</code>, <code>global</code>, <code>nonlocal</code>, <code>del</code>, the walrus operator <code>:=</code>, chained comparisons, star-unpacking, conditional expressions, f-strings (including <code>!r</code>, <code>=</code> and nested format specs), <code>%</code> formatting, <code>str.format</code>.</td></tr>
+<tr><td>Modules</td><td><code>math</code>, <code>random</code>, <code>time</code>, <code>string</code>, <code>sys</code> (<code>stdin</code>, <code>stdout</code>, <code>stderr</code>, <code>argv</code>, <code>exit</code>, <code>setrecursionlimit</code>), <code>collections</code> (<code>Counter defaultdict deque OrderedDict</code>), <code>functools</code> (<code>reduce partial cache lru_cache</code>), <code>itertools</code> (<code>chain count repeat islice accumulate product permutations combinations zip_longest groupby</code>), <code>heapq</code>, <code>bisect</code>, <code>copy</code> (<code>copy deepcopy</code>), <code>typing</code> (as <code>import typing</code> only).</td></tr>
+</table>
+<h2 id="unsupported">Differences and unsupported features</h2>
+<p>Known gaps of this compiler, found by testing it and reading its source. If your program hits one of these, rewrite it as suggested.</p>
+<ul>
+<li><code>with</code> statements are rejected, and <code>open()</code> always raises <code>OSError</code>: there are no files. <code>async</code>/<code>await</code>, <code>match</code>/<code>case</code> and <code>except*</code> are rejected too.</li>
+<li>Only <b>single inheritance</b> works (<code>class C(A, B)</code> is an error). Class keyword arguments (metaclasses) are not supported. Decorators other than <code>staticmethod</code>, <code>classmethod</code> and <code>property</code> are not allowed on methods (they work on plain functions and classes).</li>
+<li><code>isinstance(x, MyClass)</code> is <b>always True</b> for classes you define yourself, so do not use it to tell your own classes apart. Compare <code>type(x).__name__ == "MyClass"</code> instead. For built-in types (<code>int</code>, <code>str</code>, <code>list</code>, ...) <code>isinstance</code> is correct.</li>
+<li>Reading a variable before it is assigned in a function, or reading an attribute that does not exist (<code>obj.missing</code>), gives <code>None</code> instead of raising <code>UnboundLocalError</code> / <code>AttributeError</code>. Misspelled attribute names therefore fail silently.</li>
+<li>A generator <em>expression</em> such as <code>(x*x for x in range(5))</code> is evaluated immediately into a list: it cannot be infinite and <code>next()</code> on it fails. Generator <em>functions</em> (<code>def</code> with <code>yield</code>) are lazy and work normally.</li>
+<li><code>d.update(key=value)</code> (keyword form) fails; pass a dict: <code>d.update({"key": value})</code>. <code>dict.fromkeys</code> and <code>str.maketrans</code> do not exist.</li>
+<li><code>from typing import List</code> raises <code>ImportError</code>. Type hints are parsed and ignored, so simply remove the import (or use <code>import typing</code>). Modules such as <code>re</code>, <code>json</code>, <code>os</code>, <code>dataclasses</code>, <code>enum</code>, <code>abc</code>, <code>datetime</code>, <code>decimal</code>, <code>fractions</code>, <code>statistics</code>, <code>operator</code> and <code>threading</code> are not available, and <code>import a.b</code> / <code>from x import *</code> are rejected.</li>
+<li><code>random.seed()</code> is ignored, so random results change on every run. <code>time.sleep()</code> returns immediately. <code>hash()</code> and <code>id()</code> return values that differ from CPython.</li>
+<li>Sets print in insertion order; CPython often prints small integers in ascending order (<code>{3, 1, 2}</code> here, <code>{1, 2, 3}</code> in CPython). Dictionaries keep insertion order as in CPython.</li>
+<li>Strings are UTF-16: <code>len("😀")</code> is 2 here. <code>print(MyClass)</code> shows <code>&lt;class 'MyClass'&gt;</code> without <code>__main__.</code>. Complex numbers and bytes literals (<code>b"..."</code>) are rejected.</li>
+</ul>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>Output is limited to 400 KB. A program that runs forever can be ended with <b>Stop</b>.</li>
+<li>Integers are exact values of any size (BigInt), so integer-heavy loops are slower than float code; a loop of two million additions still runs in well under a second.</li>
+<li>Deep recursion is limited by the browser (usually around ten thousand calls); a runaway recursion ends with <code>RecursionError</code>.</li>
+<li>Only one file, and only the standard-library parts in the reference above.</li>
+</ul>
+
+<h2 id="errors">Errors</h2>
+<p>Syntax errors appear in red as <code>File "main.py", line N</code> followed by the error name and message (for example <code>SyntaxError: invalid syntax</code> or <code>IndentationError: expected an indented block</code>); only the first one is shown. A missing module reports <code>ModuleNotFoundError</code>. Runtime errors print <code>Traceback (most recent call last):</code> and the exception line such as <code>ZeroDivisionError: division by zero</code>, and the program exits with code 1; unlike CPython there is no list of file and line numbers. <code>sys.exit(n)</code> exits with code <code>n</code>.</p>
+
+<h2 id="files">Files</h2>
+<ul>
+<li><code>index.html</code>, <code>style.css</code>, <code>app.js</code> - the page.</li>
+<li><code>worker.js</code> - runs your program in a background thread so the page stays responsive.</li>
+<li><code>cc.js</code> - the compiler and runtime.</li>
+<li><code>documentation.html</code> - this page. Keep all files in one folder and open <code>index.html</code> in a browser. A local web server is best; if the browser blocks workers on <code>file://</code>, the page falls back to running on the main thread.</li>
+</ul>
+</main>
+</body></html>
